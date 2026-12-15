@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MN Dispensary Vapes Database — Within 100 Miles of Hutchinson, MN</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    th[data-sort] { cursor: pointer; user-select: none; }
+    th[data-sort]:hover { background-color: #2f542d; }
+    .sort-arrow { opacity: 0.45; font-size: 0.7rem; margin-left: 4px; }
+    .sort-active .sort-arrow { opacity: 1; color: #bbf7d0; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen">
+  <!-- Header -->
+  <header class="bg-[#284826] text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
+          <span>Hutchinson, MN • 100-Mile Radius</span>
+          <span>•</span>
+          <span id="dataUpdatedLabel">Loading data…</span>
+          <span id="lastCheckedLabel" class="hidden text-emerald-100"></span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Minnesota Dispensary Vapes Database</h1>
+        <p class="text-sm text-emerald-100/90 mt-0.5">Sortable live-menu THC &amp; CBD cartridges and disposables across connected regional dispensaries</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="tabBtnProducts" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-[#284826] shadow-sm transition">
+          Vapes Table (<span id="tabCountProducts">0</span>)
+        </button>
+        <button id="tabBtnCoverage" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-[#355e33] text-emerald-50 hover:bg-[#3f6f3c] transition">
+          Dispensary Coverage (<span id="tabCountCoverage">0</span>)
+        </button>
+        <button id="refreshListingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-[#355e33] hover:bg-[#3f6f3c] text-emerald-50 border border-emerald-400/30 transition">
+          <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span id="refreshBtnText">Refresh Listings</span>
+        </button>
+        <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          Export Filtered CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1800px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg"></div>
+    <div id="dataBanner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+    <!-- PRODUCTS VIEW -->
+    <section id="viewProducts" class="space-y-5">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-xs">
+          <div class="text-xs font-medium text-stone-500 uppercase tracking-wide">Matching Vapes</div>
+          <div id="kpiCount" class="text-2xl font-bold text-[#284826] mt-1">0</div>
+          <div id="kpiStores" class="text-xs text-stone-500 mt-0.5">Across connected menus</div>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-xs">
+          <div class="text-xs font-medium text-stone-500 uppercase tracking-wide">Average Price</div>
+          <div id="kpiAvgPrice" class="text-2xl font-bold text-stone-900 mt-1">$0.00</div>
+          <div id="kpiPriceRange" class="text-xs text-stone-500 mt-0.5">Range: $0 – $0</div>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-xs">
+          <div class="text-xs font-medium text-stone-500 uppercase tracking-wide">Average THC</div>
+          <div id="kpiAvgThc" class="text-2xl font-bold text-stone-900 mt-1">0.0%</div>
+          <div class="text-xs text-stone-500 mt-0.5">Among labeled THC % items</div>
+        </div>
+        <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-xs">
+          <div class="text-xs font-medium text-stone-500 uppercase tracking-wide">Shortlist / Compare</div>
+          <div class="flex items-center justify-between mt-1">
+            <span id="kpiCompare" class="text-2xl font-bold text-amber-600">0</span>
+            <button id="toggleCompareBtn" type="button" class="text-xs font-medium px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+              Show Compare
+            </button>
+          </div>
+          <div class="text-xs text-stone-500 mt-0.5">Star rows to compare side-by-side</div>
+        </div>
+      </div>
+
+      <!-- Compare Panel -->
+      <div id="comparePanel" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-amber-950">Side-by-Side Vape Comparison (up to 5)</h2>
+          <button id="clearCompareBtn" type="button" class="text-xs font-medium text-amber-800 hover:underline">Clear Shortlist</button>
+        </div>
+        <div id="compareGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-xs space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
+            <label for="searchInput" class="block text-xs font-medium text-stone-600 mb-1">Search product, brand, strain, or city</label>
+            <input id="searchInput" type="text" placeholder="e.g. Live Rosin, RYTHM, Blue Dream, Willmar..." class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3c6939]" />
+          </div>
+          <div>
+            <label for="filterDispensary" class="block text-xs font-medium text-stone-600 mb-1">Dispensary</label>
+            <select id="filterDispensary" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="">All Dispensaries</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterDistance" class="block text-xs font-medium text-stone-600 mb-1">Max Distance from Hutchinson</label>
+            <select id="filterDistance" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="100">Within 100 miles (All)</option>
+              <option value="10">Hutchinson only (0 mi)</option>
+              <option value="45">Within 45 miles</option>
+              <option value="60">Within 60 miles</option>
+              <option value="75">Within 75 miles</option>
+            </select>
+          </div>
+          <div>
+            <label for="sortSelect" class="block text-xs font-medium text-stone-600 mb-1">Sort by</label>
+            <select id="sortSelect" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="distance|asc">Distance: nearest first</option>
+              <option value="price|asc">Price: low to high</option>
+              <option value="price|desc">Price: high to low</option>
+              <option value="ppg|asc">$/g: low to high</option>
+              <option value="thc|desc">THC %: high to low</option>
+              <option value="thc|asc">THC %: low to high</option>
+              <option value="name|asc">Product: A to Z</option>
+              <option value="">Custom (column header)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="filterPriceMin" class="block text-xs font-medium text-stone-600 mb-1">Price ($)</label>
+            <div class="flex items-center gap-2">
+              <input id="filterPriceMin" type="number" min="0" step="1" placeholder="Min" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3c6939]" />
+              <span class="text-stone-400 text-sm">to</span>
+              <input id="filterPriceMax" type="number" min="0" step="1" placeholder="Max" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3c6939]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+          <div>
+            <label for="filterFormat" class="block text-xs font-medium text-stone-600 mb-1">Hardware Format</label>
+            <select id="filterFormat" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="">All Formats</option>
+              <option value="510 Cartridge">510 Cartridge</option>
+              <option value="Disposable">Disposable / All-in-One</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterExtract" class="block text-xs font-medium text-stone-600 mb-1">Extract Type</label>
+            <select id="filterExtract" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="">All Extracts</option>
+              <option value="Live Rosin">Live Rosin</option>
+              <option value="Live Resin">Live Resin</option>
+              <option value="Distillate">Distillate</option>
+              <option value="CBD / Ratio">CBD / Ratio</option>
+              <option value="Unspecified">Unspecified</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterStrain" class="block text-xs font-medium text-stone-600 mb-1">Strain Type</label>
+            <select id="filterStrain" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="">All Strains</option>
+              <option value="Indica">Indica</option>
+              <option value="Sativa">Sativa</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Unspecified">Unspecified</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterSize" class="block text-xs font-medium text-stone-600 mb-1">Size</label>
+            <select id="filterSize" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="">All Sizes</option>
+              <option value="0.3g">0.3g (300mg)</option>
+              <option value="0.5g">0.5g (500mg)</option>
+              <option value="0.8g-0.9g">0.8g–0.9g</option>
+              <option value="1g">1g (1000mg)</option>
+              <option value="2g">2g (2000mg)</option>
+              <option value="Unspecified">Unspecified</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterBrand" class="block text-xs font-medium text-stone-600 mb-1">Brand</label>
+            <select id="filterBrand" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#3c6939]">
+              <option value="">All Brands</option>
+            </select>
+          </div>
+          <div>
+            <button id="resetFiltersBtn" type="button" class="w-full px-3 py-2 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-300 rounded-lg transition">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="bg-white border border-stone-200 rounded-xl shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs sm:text-sm text-left border-collapse">
+            <thead class="bg-[#3c6939] text-white text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-2 py-2.5 text-center w-8" title="Star to compare">★</th>
+                <th data-sort="name" class="px-2 py-2.5">Product <span class="sort-arrow">⇅</span></th>
+                <th data-sort="brand" class="px-2 py-2.5">Brand <span class="sort-arrow">⇅</span></th>
+                <th data-sort="dispensary" class="px-2 py-2.5">Dispensary <span class="sort-arrow">⇅</span></th>
+                <th data-sort="distance" class="px-2 py-2.5 text-right">Dist. <span class="sort-arrow">⇅</span></th>
+                <th data-sort="format" class="px-2 py-2.5">Format <span class="sort-arrow">⇅</span></th>
+                <th data-sort="extract" class="px-2 py-2.5">Extract <span class="sort-arrow">⇅</span></th>
+                <th data-sort="strain" class="px-2 py-2.5">Strain <span class="sort-arrow">⇅</span></th>
+                <th data-sort="grams" class="px-2 py-2.5 text-center">Size <span class="sort-arrow">⇅</span></th>
+                <th data-sort="thc" class="px-2 py-2.5 text-right">THC % <span class="sort-arrow">⇅</span></th>
+                <th data-sort="price" class="px-2 py-2.5 text-right">Price <span class="sort-arrow">⇅</span></th>
+                <th data-sort="ppg" class="px-2 py-2.5 text-right">$/g <span class="sort-arrow">⇅</span></th>
+                <th class="px-2 py-2.5 text-center">Menu</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-stone-200"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden p-8 text-center text-stone-500 text-sm">
+          No vape products match your current filters. Try widening the distance or resetting filters.
+        </div>
+      </div>
+    </section>
+
+    <!-- COVERAGE VIEW -->
+    <section id="viewCoverage" class="hidden space-y-5">
+      <div class="bg-white border border-stone-200 rounded-xl p-5 shadow-xs space-y-2">
+        <h2 class="text-base font-bold text-stone-900">100-Mile Dispensary Coverage from Hutchinson, MN</h2>
+        <p class="text-sm text-stone-600">
+          <span id="coverageSummary"></span>
+        </p>
+      </div>
+
+      <div class="bg-white border border-stone-200 rounded-xl shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm text-left border-collapse">
+            <thead class="bg-[#3c6939] text-white text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-2 py-2.5">Dispensary</th>
+                <th class="px-2 py-2.5">City</th>
+                <th class="px-2 py-2.5 text-right">Dist. (mi)</th>
+                <th class="px-2 py-2.5">License / Type</th>
+                <th class="px-2 py-2.5">Vape Menu Coverage</th>
+                <th class="px-2 py-2.5">Observed Vape Stats</th>
+                <th class="px-2 py-2.5 text-center">Link</th>
+              </tr>
+            </thead>
+            <tbody id="coverageBody" class="divide-y divide-stone-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Data is loaded from data.json (refreshed daily by scripts/update_data.py)
+    let VAPE_DATA = [];
+    let COVERAGE_DATA = [];
+    let DATA_META = {};
+    const STALE_AFTER_HOURS = 36;
+
+    // State
+    let state = {
+      search: "",
+      dispensary: "",
+      maxDistance: 100,
+      priceMin: null,
+      priceMax: null,
+      format: "",
+      extract: "",
+      strain: "",
+      size: "",
+      brand: "",
+      sortKey: "distance",
+      sortDir: "asc",
+      compareIds: []
+    };
+
+    try {
+      const saved = localStorage.getItem("mn_vapes_compare_ids");
+      if (saved) state.compareIds = JSON.parse(saved).slice(0, 5);
+    } catch (_) {}
+
+    function saveCompare() {
+      try { localStorage.setItem("mn_vapes_compare_ids", JSON.stringify(state.compareIds)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function populateDropdowns() {
+      const dispSelect = document.getElementById("filterDispensary");
+      dispSelect.length = 1;
+      const disps = [...new Set(VAPE_DATA.map(d => d.dispensary))];
+      disps.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = `${d} (${VAPE_DATA.filter(x => x.dispensary === d).length})`;
+        dispSelect.appendChild(opt);
+      });
+
+      const brandSelect = document.getElementById("filterBrand");
+      brandSelect.length = 1;
+      const brands = [...new Set(VAPE_DATA.map(d => d.brand))].sort((a, b) => a.localeCompare(b));
+      brands.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = `${b} (${VAPE_DATA.filter(x => x.brand === b).length})`;
+        brandSelect.appendChild(opt);
+      });
+
+      document.getElementById("tabCountProducts").textContent = VAPE_DATA.length;
+      document.getElementById("tabCountCoverage").textContent = COVERAGE_DATA.length;
+    }
+
+    function getFilteredRows() {
+      const q = state.search.trim().toLowerCase();
+      return VAPE_DATA.filter(row => {
+        if (row.distance > state.maxDistance) return false;
+        if (state.priceMin !== null && row.price < state.priceMin) return false;
+        if (state.priceMax !== null && row.price > state.priceMax) return false;
+        if (state.dispensary && row.dispensary !== state.dispensary) return false;
+        if (state.format && row.format !== state.format) return false;
+        if (state.extract && row.extract !== state.extract) return false;
+        if (state.strain && row.strain !== state.strain) return false;
+        if (state.size) {
+          if (state.size === "0.8g-0.9g") {
+            if (!row.grams || row.grams < 0.8 || row.grams >= 1.0) return false;
+          } else if (row.size !== state.size) {
+            return false;
+          }
+        }
+        if (state.brand && row.brand !== state.brand) return false;
+        if (q) {
+          const hay = `${row.name} ${row.brand} ${row.dispensary} ${row.city} ${row.strain} ${row.extract}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).map(r => ({
+        ...r,
+        ppg: r.grams ? (r.price / r.grams) : null
+      })).sort((a, b) => {
+        const k = state.sortKey;
+        let va = a[k], vb = b[k];
+        if (va === null || va === undefined) return 1;
+        if (vb === null || vb === undefined) return -1;
+        if (typeof va === "number" && typeof vb === "number") {
+          return state.sortDir === "asc" ? va - vb : vb - va;
+        }
+        const cmp = String(va).localeCompare(String(vb));
+        return state.sortDir === "asc" ? cmp : -cmp;
+      });
+    }
+
+    function badgeClass(type, val) {
+      if (type === "strain") {
+        if (val === "Indica") return "bg-purple-100 text-purple-800";
+        if (val === "Sativa") return "bg-amber-100 text-amber-800";
+        if (val === "Hybrid") return "bg-emerald-100 text-emerald-800";
+        return "bg-stone-100 text-stone-600";
+      }
+      if (type === "extract") {
+        if (val === "Live Rosin") return "bg-amber-100 text-amber-900 font-medium";
+        if (val === "Live Resin" || val === "Liquid Diamonds") return "bg-sky-100 text-sky-800 font-medium";
+        if (val === "Live Terps") return "bg-indigo-100 text-indigo-800 font-medium";
+        if (val === "Distillate") return "bg-stone-100 text-stone-700";
+        if (val === "CBD / Ratio") return "bg-teal-100 text-teal-800";
+        return "bg-stone-50 text-stone-400";
+      }
+      return "bg-stone-100 text-stone-700";
+    }
+
+    function renderTable() {
+      const rows = getFilteredRows();
+      const tbody = document.getElementById("tableBody");
+      const empty = document.getElementById("emptyState");
+
+      // Update KPIs
+      document.getElementById("kpiCount").textContent = rows.length;
+      const activeDisps = new Set(rows.map(r => r.dispensary)).size;
+      document.getElementById("kpiStores").textContent = `Across ${activeDisps} connected menu${activeDisps === 1 ? "" : "s"}`;
+
+      if (rows.length > 0) {
+        const prices = rows.map(r => r.price);
+        const avgP = prices.reduce((s, x) => s + x, 0) / prices.length;
+        document.getElementById("kpiAvgPrice").textContent = `$${avgP.toFixed(2)}`;
+        document.getElementById("kpiPriceRange").textContent = `Range: $${Math.min(...prices)} – $${Math.max(...prices)}`;
+
+        const thcs = rows.map(r => r.thc).filter(x => x !== null);
+        if (thcs.length > 0) {
+          const avgT = thcs.reduce((s, x) => s + x, 0) / thcs.length;
+          document.getElementById("kpiAvgThc").textContent = `${avgT.toFixed(1)}%`;
+        } else {
+          document.getElementById("kpiAvgThc").textContent = "—";
+        }
+      } else {
+        document.getElementById("kpiAvgPrice").textContent = "—";
+        document.getElementById("kpiPriceRange").textContent = "No matching items";
+        document.getElementById("kpiAvgThc").textContent = "—";
+      }
+
+      document.getElementById("kpiCompare").textContent = state.compareIds.length;
+
+      // Update sort header indicators
+      { const ss = document.getElementById("sortSelect"); const v = state.sortKey + "|" + state.sortDir; ss.value = [...ss.options].some(o => o.value === v) ? v : ""; }
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        const arrow = th.querySelector(".sort-arrow");
+        if (th.dataset.sort === state.sortKey) {
+          th.classList.add("sort-active");
+          arrow.textContent = state.sortDir === "asc" ? "▲" : "▼";
+        } else {
+          th.classList.remove("sort-active");
+          arrow.textContent = "⇅";
+        }
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = rows.map(r => {
+        const starred = state.compareIds.includes(r.id);
+        return `
+          <tr class="hover:bg-emerald-50/40 transition-colors">
+            <td class="px-2 py-2 text-center">
+              <button type="button" data-star="${r.id}" class="text-base leading-none ${starred ? 'text-amber-500' : 'text-stone-300 hover:text-amber-400'}" title="Toggle compare">
+                ${starred ? '★' : '☆'}
+              </button>
+            </td>
+            <td class="px-2 py-2 font-medium text-stone-900 min-w-[200px] max-w-[320px] break-words">${escapeHtml(r.name)}</td>
+            <td class="px-2 py-2 text-stone-700 max-w-[120px] break-words">${escapeHtml(r.brand)}</td>
+            <td class="px-2 py-2 text-stone-700 max-w-[170px] break-words">
+              <div>${escapeHtml(r.dispensary)}</div>
+              <div class="text-xs text-stone-400">${escapeHtml(r.city)}, MN</div>
+            </td>
+            <td class="px-2 py-2 text-right text-stone-700 whitespace-nowrap">${r.distance} mi</td>
+            <td class="px-2 py-2 whitespace-nowrap text-xs">${escapeHtml(r.format)}</td>
+            <td class="px-2 py-2 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-xs ${badgeClass('extract', r.extract)}">${escapeHtml(r.extract)}</span>
+            </td>
+            <td class="px-2 py-2 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-xs ${badgeClass('strain', r.strain)}">${escapeHtml(r.strain)}</span>
+            </td>
+            <td class="px-2 py-2 text-center whitespace-nowrap text-stone-700">${escapeHtml(r.size)}</td>
+            <td class="px-2 py-2 text-right whitespace-nowrap text-stone-700">${r.thc !== null ? r.thc.toFixed(1) + '%' : '—'}</td>
+            <td class="px-2 py-2 text-right font-semibold text-stone-900 whitespace-nowrap">$${r.price.toFixed(2)}</td>
+            <td class="px-2 py-2 text-right whitespace-nowrap text-stone-600">${r.ppg !== null ? '$' + r.ppg.toFixed(2) : '—'}</td>
+            <td class="px-2 py-2 text-center whitespace-nowrap">
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="inline-block px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-[#284826] border border-emerald-200 hover:bg-emerald-100">Menu ↗</a>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      renderComparePanel();
+    }
+
+    function renderComparePanel() {
+      const panel = document.getElementById("comparePanel");
+      const grid = document.getElementById("compareGrid");
+      const items = state.compareIds.map(id => VAPE_DATA.find(v => v.id === id)).filter(Boolean);
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-amber-800">Click the ☆ icon on any row to add up to 5 vapes here.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(v => {
+        const ppg = v.grams ? `$${(v.price / v.grams).toFixed(2)}/g` : "—";
+        return `
+          <div class="bg-white border border-amber-200 rounded-lg p-3 text-xs space-y-1.5 shadow-2xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-semibold text-stone-900 leading-snug">${escapeHtml(v.name)}</div>
+              <button type="button" data-unstar="${v.id}" class="text-stone-400 hover:text-red-600 font-bold" title="Remove">✕</button>
+            </div>
+            <div class="text-stone-500">${escapeHtml(v.brand)} • ${escapeHtml(v.dispensary)} (${v.distance} mi)</div>
+            <div class="flex flex-wrap gap-1 pt-1">
+              <span class="px-1.5 py-0.5 rounded bg-stone-100">${escapeHtml(v.format)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-stone-100">${escapeHtml(v.size)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-stone-100">${v.thc !== null ? v.thc.toFixed(1) + '% THC' : 'THC N/A'}</span>
+            </div>
+            <div class="pt-1 flex items-center justify-between font-semibold text-stone-900 border-t border-stone-100">
+              <span>$${v.price.toFixed(2)} (${ppg})</span>
+              <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="text-[#284826] hover:underline">Menu ↗</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCoverage() {
+      const tbody = document.getElementById("coverageBody");
+      tbody.innerHTML = COVERAGE_DATA.map(d => {
+        let badge = "bg-stone-100 text-stone-700";
+        if (d.status.includes("Loaded")) badge = "bg-emerald-100 text-emerald-800 font-medium";
+        else if (d.status.includes("Snapshot")) badge = "bg-sky-100 text-sky-800 font-medium";
+        return `
+          <tr class="hover:bg-stone-50">
+            <td class="px-2 py-2 font-medium text-stone-900">${escapeHtml(d.name)}</td>
+            <td class="px-2 py-2 text-stone-700">${escapeHtml(d.city)}, MN</td>
+            <td class="px-2 py-2 text-right text-stone-700">${d.distance} mi</td>
+            <td class="px-2 py-2 text-stone-600 text-xs">${escapeHtml(d.type)}</td>
+            <td class="px-2 py-2"><span class="px-2 py-0.5 rounded-full text-xs ${badge}">${escapeHtml(d.status)}</span></td>
+            <td class="px-2 py-2 text-stone-600 text-xs">${escapeHtml(d.stats)}${staleNote(d)}</td>
+            <td class="px-2 py-2 text-center">
+              <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="inline-block px-2.5 py-1 rounded-md text-xs font-medium bg-stone-100 text-stone-800 hover:bg-stone-200">Open ↗</a>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function exportFilteredCsv() {
+      const rows = getFilteredRows();
+      const headers = ["Product", "Brand", "Dispensary", "City", "Distance (mi)", "Format", "Extract", "Strain", "Size", "THC (%)", "Price ($)", "Price/g ($)", "Menu URL"];
+      const csvLines = [headers.join(",")];
+      rows.forEach(r => {
+        const vals = [
+          r.name, r.brand, r.dispensary, r.city, r.distance, r.format, r.extract, r.strain, r.size,
+          r.thc !== null ? r.thc : "", r.price.toFixed(2), r.ppg !== null ? r.ppg.toFixed(2) : "", r.url
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        csvLines.push(vals.join(","));
+      });
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mn_vapes_within_100mi.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} vapes to CSV`);
+    }
+
+    // Event Listeners
+    function fmtDate(iso) {
+      const d = new Date(iso);
+      return isNaN(d) ? "unknown" : d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    function hoursOld(iso) {
+      const t = new Date(iso).getTime();
+      return isNaN(t) ? Infinity : (Date.now() - t) / 36e5;
+    }
+    function staleNote(d) {
+      if (!d.last_updated || !d.status.includes("Loaded")) return "";
+      if (hoursOld(d.last_updated) <= STALE_AFTER_HOURS) return "";
+      const why = d.last_error ? " — last refresh failed" : "";
+      return `<div class="text-amber-700 mt-0.5">Data from ${escapeHtml(new Date(d.last_updated).toLocaleDateString([], { month: "short", day: "numeric" }))}${escapeHtml(why)}</div>`;
+    }
+    function updateFreshness() {
+      const label = document.getElementById("dataUpdatedLabel");
+      const banner = document.getElementById("dataBanner");
+      const gen = DATA_META.generated_at;
+      label.textContent = gen ? `Data as of ${fmtDate(gen)}` : "Data date unknown";
+      const live = COVERAGE_DATA.filter(c => c.status.includes("Loaded"));
+      const staleStores = live.filter(c => hoursOld(c.last_updated) > STALE_AFTER_HOURS);
+      let msg = "", cls = "";
+      if (hoursOld(gen) > STALE_AFTER_HOURS) {
+        msg = `This data is ${Math.floor(hoursOld(gen) / 24)} day(s) old. The daily update may have stopped running — check the GitHub Actions tab.`;
+        cls = "bg-red-50 border-red-200 text-red-900";
+      } else if (staleStores.length) {
+        msg = `${staleStores.length} of ${live.length} menus could not be refreshed in the latest run and are showing older data (marked in the Coverage tab).`;
+        cls = "bg-amber-50 border-amber-200 text-amber-900";
+      }
+      banner.className = msg ? `rounded-xl border px-4 py-3 text-sm ${cls}` : "hidden";
+      banner.textContent = msg;
+      const stores = new Set(VAPE_DATA.map(v => v.dispensary)).size;
+      document.getElementById("coverageSummary").textContent =
+        `${COVERAGE_DATA.length} licensed dispensaries within 100 miles (straight-line, by city) of Hutchinson are listed. ${live.length} of them have item-level vape menus loaded in the Vapes Table (${VAPE_DATA.length} products from ${stores} menus); the rest have no vapes listed, are not yet open, or have no public online menu, and link to a map or directory listing.`;
+    }
+    async function loadData() {
+      const res = await fetch("data.json?ts=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const j = await res.json();
+      VAPE_DATA = j.vapes || [];
+      COVERAGE_DATA = j.coverage || [];
+      DATA_META = j.meta || {};
+      populateDropdowns();
+      renderTable();
+      renderCoverage();
+      updateFreshness();
+    }
+    function showLoadError(err) {
+      const banner = document.getElementById("dataBanner");
+      banner.className = "rounded-xl border px-4 py-3 text-sm bg-red-50 border-red-200 text-red-900";
+      banner.textContent = location.protocol === "file:"
+        ? "Can't load data.json when the page is opened as a local file. Host it (e.g. GitHub Pages) or run: python3 -m http.server"
+        : "Could not load data.json (" + err.message + ").";
+      document.getElementById("dataUpdatedLabel").textContent = "Data unavailable";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadData().catch(showLoadError);
+
+      document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderTable(); });
+      document.getElementById("filterDispensary").addEventListener("change", e => { state.dispensary = e.target.value; renderTable(); });
+      document.getElementById("sortSelect").addEventListener("change", e => {
+        if (!e.target.value) return;
+        const [k, d] = e.target.value.split("|");
+        state.sortKey = k; state.sortDir = d;
+        renderTable();
+      });
+      ["filterPriceMin", "filterPriceMax"].forEach(id => document.getElementById(id).addEventListener("input", () => {
+        const a = document.getElementById("filterPriceMin").value, b = document.getElementById("filterPriceMax").value;
+        state.priceMin = a === "" ? null : Number(a);
+        state.priceMax = b === "" ? null : Number(b);
+        renderTable();
+      }));
+      document.getElementById("filterDistance").addEventListener("change", e => { state.maxDistance = Number(e.target.value); renderTable(); });
+      document.getElementById("filterFormat").addEventListener("change", e => { state.format = e.target.value; renderTable(); });
+      document.getElementById("filterExtract").addEventListener("change", e => { state.extract = e.target.value; renderTable(); });
+      document.getElementById("filterStrain").addEventListener("change", e => { state.strain = e.target.value; renderTable(); });
+      document.getElementById("filterSize").addEventListener("change", e => { state.size = e.target.value; renderTable(); });
+      document.getElementById("filterBrand").addEventListener("change", e => { state.brand = e.target.value; renderTable(); });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        state.search = "";
+        state.dispensary = "";
+        state.maxDistance = 100;
+        state.priceMin = null;
+        state.priceMax = null;
+        document.getElementById("filterPriceMin").value = "";
+        document.getElementById("filterPriceMax").value = "";
+        state.format = "";
+        state.extract = "";
+        state.strain = "";
+        state.size = "";
+        state.brand = "";
+        state.sortKey = "distance";
+        state.sortDir = "asc";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filterDispensary").value = "";
+        document.getElementById("filterDistance").value = "100";
+        document.getElementById("filterFormat").value = "";
+        document.getElementById("filterExtract").value = "";
+        document.getElementById("filterStrain").value = "";
+        document.getElementById("filterSize").value = "";
+        document.getElementById("filterBrand").value = "";
+        renderTable();
+      });
+
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          } else {
+            state.sortKey = key;
+            state.sortDir = (key === "thc") ? "desc" : "asc";
+          }
+          renderTable();
+        });
+      });
+
+      document.getElementById("tableBody").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-star]");
+        if (!btn) return;
+        const id = Number(btn.dataset.star);
+        if (state.compareIds.includes(id)) {
+          state.compareIds = state.compareIds.filter(x => x !== id);
+        } else {
+          if (state.compareIds.length >= 5) {
+            showToast("Compare shortlist is limited to 5 vapes.");
+            return;
+          }
+          state.compareIds.push(id);
+          document.getElementById("comparePanel").classList.remove("hidden");
+        }
+        saveCompare();
+        renderTable();
+      });
+
+      document.getElementById("compareGrid").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-unstar]");
+        if (!btn) return;
+        const id = Number(btn.dataset.unstar);
+        state.compareIds = state.compareIds.filter(x => x !== id);
+        saveCompare();
+        renderTable();
+      });
+
+      document.getElementById("toggleCompareBtn").addEventListener("click", () => {
+        const panel = document.getElementById("comparePanel");
+        const isHidden = panel.classList.toggle("hidden");
+        document.getElementById("toggleCompareBtn").textContent = isHidden ? "Show Compare" : "Hide Compare";
+      });
+
+      document.getElementById("clearCompareBtn").addEventListener("click", () => {
+        state.compareIds = [];
+        saveCompare();
+        renderTable();
+      });
+
+      document.getElementById("tabBtnProducts").addEventListener("click", () => {
+        document.getElementById("viewProducts").classList.remove("hidden");
+        document.getElementById("viewCoverage").classList.add("hidden");
+        document.getElementById("tabBtnProducts").className = "px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-[#284826] shadow-sm transition";
+        document.getElementById("tabBtnCoverage").className = "px-3.5 py-2 rounded-lg text-sm font-medium bg-[#355e33] text-emerald-50 hover:bg-[#3f6f3c] transition";
+      });
+
+      document.getElementById("tabBtnCoverage").addEventListener("click", () => {
+        document.getElementById("viewProducts").classList.add("hidden");
+        document.getElementById("viewCoverage").classList.remove("hidden");
+        document.getElementById("tabBtnCoverage").className = "px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-[#284826] shadow-sm transition";
+        document.getElementById("tabBtnProducts").className = "px-3.5 py-2 rounded-lg text-sm font-medium bg-[#355e33] text-emerald-50 hover:bg-[#3f6f3c] transition";
+      });
+
+      document.getElementById("refreshListingsBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("refreshListingsBtn");
+        const icon = document.getElementById("refreshIcon");
+        const text = document.getElementById("refreshBtnText");
+        btn.disabled = true;
+        icon.classList.add("animate-spin");
+        text.textContent = "Checking...";
+        const before = DATA_META.generated_at;
+        try {
+          await loadData();
+          const label = document.getElementById("lastCheckedLabel");
+          label.textContent = `• Checked ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+          label.classList.remove("hidden");
+          showToast(DATA_META.generated_at === before
+            ? `No newer data yet. Latest update: ${fmtDate(DATA_META.generated_at)}.`
+            : `Loaded new data from ${fmtDate(DATA_META.generated_at)} (${VAPE_DATA.length} vapes).`);
+        } catch (err) {
+          showLoadError(err);
+          showToast("Could not reach data.json");
+        } finally {
+          btn.disabled = false;
+          icon.classList.remove("animate-spin");
+          text.textContent = "Refresh Listings";
+        }
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", exportFilteredCsv);
+    });
+  </script>
+</body>
+</html>
