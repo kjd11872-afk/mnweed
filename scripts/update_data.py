@@ -131,6 +131,7 @@ def debug_page(html, store):
             if match:
                 details.append(f"{attr}={match.group(1)}")
         print("DEBUG script:", " ".join(details) or "(inline)")
+    shown_payloads = 0
     for match in re.finditer(r"self\.__next_f\.push\((.*?)\)\s*</script>", html, re.S):
         try:
             payload = json.loads(match.group(1))
@@ -139,14 +140,19 @@ def debug_page(html, store):
         if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], str):
             continue
         flight = payload[1]
-        print(f"DEBUG Next flight payload: {len(flight)} characters")
+        if len(flight) < 200:
+            continue
+        compact_flight = re.sub(r"\s+", " ", flight)
+        print(f"DEBUG Next flight payload: {len(flight)} characters; {compact_flight[:700]}")
         for keyword in ("product", "price", "menu", "vape"):
             found = re.search(keyword, flight, re.I)
             if found:
                 start = max(0, found.start() - 150)
                 end = min(len(flight), found.end() + 250)
                 print(f"DEBUG Next flight {keyword}: {flight[start:end]}")
-        break
+        shown_payloads += 1
+        if shown_payloads == 5:
+            break
 
 def scrape_hub(store):
     """Best-effort parser for mncannabishub.com menu pages.
