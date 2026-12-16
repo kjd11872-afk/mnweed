@@ -4,6 +4,16 @@ on:
   schedule:
     - cron: "0 11 * * *"
   workflow_dispatch:
+    inputs:
+      store:
+        description: "Optional exact store name for a dry-run test"
+        required: false
+        type: string
+      debug:
+        description: "Print page diagnostics and save the raw HTML"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -15,7 +25,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Refresh menus
-        run: python3 scripts/update_data.py
+        env:
+          STORE: ${{ inputs.store }}
+          DEBUG: ${{ inputs.debug }}
+        run: |
+          args=()
+          if [ -n "$STORE" ]; then
+            args+=(--only "$STORE" --dry-run)
+          fi
+          if [ "$DEBUG" = "true" ]; then
+            args+=(--debug)
+          fi
+          python3 scripts/update_data.py "${args[@]}"
       - name: Commit refreshed data
         run: |
           if git diff --quiet -- data.json; then

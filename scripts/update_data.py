@@ -118,6 +118,20 @@ def find_embedded_json(html):
             pass
     return blobs
 
+def debug_page(html, store):
+    title = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
+    title_text = re.sub(r"\s+", " ", title.group(1)).strip() if title else "(missing)"
+    print(f"DEBUG {store['name']}: {len(html)} bytes; title={title_text[:200]}")
+    script_tags = re.findall(r"<script\b([^>]*)>", html, re.I)
+    print(f"DEBUG script tags: {len(script_tags)}")
+    for attrs in script_tags[:20]:
+        details = []
+        for attr in ("src", "type", "id"):
+            match = re.search(rf"\b{attr}\s*=\s*['\"]([^'\"]*)['\"]", attrs, re.I)
+            if match:
+                details.append(f"{attr}={match.group(1)}")
+        print("DEBUG script:", " ".join(details) or "(inline)")
+
 def scrape_hub(store):
     """Best-effort parser for mncannabishub.com menu pages.
 
@@ -129,6 +143,8 @@ def scrape_hub(store):
     if DEBUG_DIR.exists() or ARGS.debug:
         DEBUG_DIR.mkdir(exist_ok=True)
         (DEBUG_DIR / (re.sub(r"\W+", "_", store["name"]) + ".html")).write_text(html, encoding="utf-8")
+    if ARGS.debug:
+        debug_page(html, store)
     items, seen = [], set()
     for blob in find_embedded_json(html):
         for d in walk(blob):

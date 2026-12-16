@@ -9,7 +9,7 @@ Files
 Setup (about 5 minutes)
 1. Create a GitHub repo and upload everything in this folder (keep the folder structure).
 2. Settings → Pages → Deploy from branch → `main` / root. Your page is then at `https://<you>.github.io/<repo>/`.
-3. Actions tab → "Daily menu update" → Run workflow, to test it once by hand.
+3. Actions tab → "Daily menu update" → Run workflow, to test it once by hand. Optionally enter an exact store name for a dry-run, or enable debug to print page diagnostics and save the raw HTML.
 4. If it reports failures, run locally with `python3 scripts/update_data.py --debug --only "Store Name"`,
    open the saved file in `debug/`, and adjust `scrape_hub()` to match how the site embeds its menu.
 
