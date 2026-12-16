@@ -103,7 +103,7 @@ def parse_size(text):
 
 # ---------------------------------------------------------------- scraper: mncannabishub.com
 def find_embedded_json(html):
-    """Collect JSON blobs embedded in <script> tags (Next.js __NEXT_DATA__, JSON-LD, etc.)."""
+    """Collect JSON blobs embedded directly or streamed by Next.js."""
     blobs = []
     for m in re.finditer(r"<script[^>]*type=[\"']application/(?:ld\+)?json[\"'][^>]*>(.*?)</script>", html, re.S | re.I):
         try:
@@ -116,6 +116,22 @@ def find_embedded_json(html):
             blobs.append(json.loads(m.group(1)))
         except json.JSONDecodeError:
             pass
+    for m in re.finditer(r"self\.__next_f\.push\((.*?)\)\s*</script>", html, re.S):
+        try:
+            payload = json.loads(m.group(1))
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], str):
+            continue
+        for row in payload[1].splitlines():
+            row_match = re.match(r"^[0-9a-z]+:(.+)$", row, re.S)
+            if not row_match:
+                continue
+            try:
+                blob, _ = json.JSONDecoder().raw_decode(row_match.group(1))
+            except json.JSONDecodeError:
+                continue
+            blobs.append(blob)
     return blobs
 
 def debug_page(html, store):
@@ -168,21 +184,21 @@ def scrape_hub(store):
     for blob in find_embedded_json(html):
         for d in walk(blob):
             name = first(d, ["name", "productName", "title"])
-            price = to_float(first(d, ["price", "priceRec", "recPrice", "unitPrice", "salePrice"]))
+            price = to_float(first(d, ["price", "priceRec", "recPrice", "unitPrice", "salePrice", "priceMin", "priceMax"]))
             if not isinstance(name, str) or price is None or price <= 0:
                 continue
             cat = " ".join(str(first(d, [k]) or "") for k in ("category", "subcategory", "type", "productType"))
             cls = classify(name, cat)
             if not cls:
                 continue
-            size_src = " ".join([name, str(first(d, ["size", "weight", "amount", "unitSize"]) or "")])
+            size_src = " ".join([name, str(first(d, ["size", "weight", "amount", "unitSize", "unit"]) or "")])
             size_label, grams = parse_size(size_src)
-            thc = to_float(first(d, ["thc", "thcPercent", "thcContent", "potencyThc"]))
+            thc = to_float(first(d, ["thc", "thcPercent", "thcContent", "potencyThc", "thcMin", "thcMax"]))
             if thc is not None and thc <= 1:      # fraction -> percent
                 thc *= 100
             if thc is not None and not (1 <= thc <= 100):
                 thc = None
-            url = first(d, ["url", "link", "productUrl"]) or store["url"]
+            url = first(d, ["url", "link", "productUrl", "sourceUrl"]) or store["url"]
             url = urljoin(store["url"], url) if isinstance(url, str) else store["url"]
             brand = first(d, ["brand", "brandName", "vendor"])
             if isinstance(brand, dict):
