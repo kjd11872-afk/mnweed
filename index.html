@@ -29,15 +29,15 @@
     input:focus, select:focus { border-color: #5d8d5a !important; box-shadow: 0 0 0 3px rgba(93, 141, 90, 0.12); }
     button:active { transform: translateY(1px); }
     #kpiCount, #kpiAvgPrice, #kpiAvgThc, #kpiCompare { letter-spacing: -0.02em; }
-    [id^="kpi"].bg-white, #viewProducts > div:first-child > div {
+    [id^="kpi"].bg-white, #viewProducts > div:nth-child(2) > div {
       box-shadow: 0 1px 2px rgba(28, 45, 28, 0.04), 0 8px 24px rgba(28, 45, 28, 0.045);
     }
-    #viewProducts > div:first-child > div { transition: transform 180ms ease, box-shadow 180ms ease; }
-    #viewProducts > div:first-child > div:hover {
+    #viewProducts > div:nth-child(2) > div { transition: transform 180ms ease, box-shadow 180ms ease; }
+    #viewProducts > div:nth-child(2) > div:hover {
       transform: translateY(-2px);
       box-shadow: 0 12px 28px rgba(28, 45, 28, 0.09);
     }
-    #viewProducts > div:nth-of-type(3), #viewProducts > div:nth-of-type(4) {
+    #viewProducts > div:nth-child(4), #viewProducts > div:nth-child(5) {
       box-shadow: 0 1px 2px rgba(28, 45, 28, 0.04), 0 12px 32px rgba(28, 45, 28, 0.055);
     }
     table thead { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset; }
@@ -50,6 +50,150 @@
       table thead th { position: static; }
     }
     #viewProducts .overflow-x-auto, #viewCoverage .overflow-x-auto { max-height: 68vh; }
+    .site-header-inner {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 1.35rem clamp(1rem, 3vw, 2.5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .site-intro { min-width: 0; }
+    .site-eyebrow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .55rem;
+      color: #bbf7d0;
+      font-size: .72rem;
+      font-weight: 650;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .site-eyebrow .site-separator { opacity: .48; }
+    #dataUpdatedLabel {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .3rem .65rem;
+      color: #f0fdf4;
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      letter-spacing: .015em;
+      text-transform: none;
+      font-weight: 500;
+    }
+    #dataUpdatedLabel::before {
+      content: "";
+      width: .42rem;
+      height: .42rem;
+      flex: 0 0 .42rem;
+      background: #86efac;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(134,239,172,.13);
+    }
+    .site-title-row { display: flex; align-items: center; gap: .8rem; margin-top: .75rem; }
+    .site-logo {
+      display: grid;
+      width: 2.7rem;
+      height: 2.7rem;
+      flex: 0 0 2.7rem;
+      place-items: center;
+      color: #d9f99d;
+      background: rgba(217,249,157,.12);
+      border: 1px solid rgba(217,249,157,.2);
+      border-radius: .85rem;
+    }
+    .site-logo svg { width: 1.45rem; height: 1.45rem; }
+    .site-title {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -.045em;
+      line-height: 1.12;
+    }
+    .site-subtitle {
+      margin: .55rem 0 0 3.5rem;
+      max-width: 42rem;
+      color: rgba(236,253,245,.78);
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+    .site-actions {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: .55rem;
+      max-width: 46rem;
+    }
+    .site-actions button { min-height: 2.6rem; }
+    .site-actions button:hover { transform: translateY(-1px); }
+    .site-actions [id^="tabCount"] {
+      display: inline-flex;
+      min-width: 1.35rem;
+      height: 1.35rem;
+      align-items: center;
+      justify-content: center;
+      margin-left: .15rem;
+      padding: 0 .3rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      line-height: 1;
+    }
+    #tabBtnProducts [id^="tabCount"] { color: #315f31; background: #e8f4e7; }
+    #tabBtnCoverage [id^="tabCount"] { color: #ecfdf5; background: rgba(255,255,255,.14); }
+    .section-intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: .25rem .1rem 0;
+    }
+    .section-intro h2 {
+      margin: 0;
+      color: #1c2d1d;
+      font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -.035em;
+    }
+    .section-intro p { margin: .35rem 0 0; color: #6b756a; font-size: .875rem; }
+    .overview-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .5rem .75rem;
+      color: #496447;
+      background: #edf4eb;
+      border: 1px solid #dfeadd;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .overview-tag::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: #6ca36a; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(110, 160, 105, .52);
+      outline-offset: 2px;
+    }
+    @media (max-width: 1000px) {
+      .site-header-inner { align-items: flex-start; flex-direction: column; gap: 1.2rem; }
+      .site-actions { justify-content: flex-start; max-width: none; }
+    }
+    @media (max-width: 640px) {
+      .site-header-inner { padding: 1.15rem 1rem; gap: 1rem; }
+      .site-logo { width: 2.35rem; height: 2.35rem; flex-basis: 2.35rem; border-radius: .7rem; }
+      .site-title-row { gap: .65rem; margin-top: .6rem; }
+      .site-subtitle { margin-left: 3rem; font-size: .82rem; }
+      .site-actions { gap: .45rem; }
+      .site-actions button { padding-left: .7rem; padding-right: .7rem; font-size: .78rem; }
+      .section-intro { align-items: flex-start; flex-direction: column; gap: .7rem; }
+      .overview-tag { font-size: .7rem; }
+    }
     /* Local fallbacks keep the page polished if the Tailwind CDN is unavailable. */
     * { box-sizing: border-box; }
     body { margin: 0; }
@@ -120,18 +264,27 @@
 <body class="bg-stone-50 text-stone-900 min-h-screen">
   <!-- Header -->
   <header class="bg-[#284826] text-white shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <div class="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
+    <div class="site-header-inner">
+      <div class="site-intro">
+        <div class="site-eyebrow">
           <span>Central MN</span>
-          <span>•</span>
+          <span class="site-separator">•</span>
           <span id="dataUpdatedLabel">Loading data…</span>
           <span id="lastCheckedLabel" class="hidden text-emerald-100"></span>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Minnesota Dispensary Vapes</h1>
-        <p class="text-sm text-emerald-100/90 mt-0.5">Sortable live-menu THC &amp; CBD cartridges and disposables across connected regional dispensaries</p>
+        <div class="site-title-row">
+          <span class="site-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20c0-5.8 2.4-10.2 7.2-13.2.2 5.8-1.6 9.5-5.4 11.1" />
+              <path d="M12 20c0-4.8-2.1-8.5-6.7-11.2-.4 4.9 1.2 8.3 4.8 10.1" />
+              <path d="M12 20v-7" />
+            </svg>
+          </span>
+          <h1 class="site-title">Minnesota Dispensary Vapes</h1>
+        </div>
+        <p class="site-subtitle">Compare live-menu THC &amp; CBD cartridges and disposables across connected Central Minnesota dispensaries.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="site-actions">
         <button id="tabBtnProducts" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-[#284826] shadow-sm transition">
           Vapes Table (<span id="tabCountProducts">0</span>)
         </button>
@@ -156,6 +309,13 @@
 
     <!-- PRODUCTS VIEW -->
     <section id="viewProducts" class="space-y-5">
+      <div class="section-intro">
+        <div>
+          <h2>Explore local vape menus</h2>
+          <p>Compare price, potency, format, and distance—all in one place.</p>
+        </div>
+        <span class="overview-tag">Regional listings, updated daily</span>
+      </div>
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-xs">
