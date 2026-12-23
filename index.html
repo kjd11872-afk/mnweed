@@ -14,6 +14,107 @@
     th[data-sort]:hover { background-color: #2f542d; }
     .sort-arrow { opacity: 0.45; font-size: 0.7rem; margin-left: 4px; }
     .sort-active .sort-arrow { opacity: 1; color: #bbf7d0; }
+    :root { color-scheme: light; }
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(52, 104, 57, 0.055), transparent 28rem),
+        #f7f8f5;
+    }
+    header {
+      background:
+        radial-gradient(circle at 85% -40%, rgba(190, 242, 100, 0.16), transparent 24rem),
+        linear-gradient(135deg, #203a20 0%, #315f31 100%);
+    }
+    input, select, button { transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+    input:focus, select:focus { border-color: #5d8d5a !important; box-shadow: 0 0 0 3px rgba(93, 141, 90, 0.12); }
+    button:active { transform: translateY(1px); }
+    #kpiCount, #kpiAvgPrice, #kpiAvgThc, #kpiCompare { letter-spacing: -0.02em; }
+    [id^="kpi"].bg-white, #viewProducts > div:first-child > div {
+      box-shadow: 0 1px 2px rgba(28, 45, 28, 0.04), 0 8px 24px rgba(28, 45, 28, 0.045);
+    }
+    #viewProducts > div:first-child > div { transition: transform 180ms ease, box-shadow 180ms ease; }
+    #viewProducts > div:first-child > div:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(28, 45, 28, 0.09);
+    }
+    #viewProducts > div:nth-of-type(3), #viewProducts > div:nth-of-type(4) {
+      box-shadow: 0 1px 2px rgba(28, 45, 28, 0.04), 0 12px 32px rgba(28, 45, 28, 0.055);
+    }
+    table thead { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset; }
+    table thead th { position: sticky; top: 0; z-index: 10; background: #315f31; }
+    tbody tr { transition: background-color 120ms ease; }
+    tbody tr:nth-child(even) { background: rgba(250, 250, 249, 0.72); }
+    @media (max-width: 640px) {
+      header { background: #254426; }
+      main { padding-left: 12px; padding-right: 12px; }
+      table thead th { position: static; }
+    }
+    #viewProducts .overflow-x-auto, #viewCoverage .overflow-x-auto { max-height: 68vh; }
+    /* Local fallbacks keep the page polished if the Tailwind CDN is unavailable. */
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gap-1 { gap: .25rem; } .gap-1\.5 { gap: .375rem; } .gap-2 { gap: .5rem; } .gap-3 { gap: .75rem; } .gap-4 { gap: 1rem; }
+    .space-y-1 > * + * { margin-top: .25rem; } .space-y-1\.5 > * + * { margin-top: .375rem; }
+    .space-y-2 > * + * { margin-top: .5rem; } .space-y-3 > * + * { margin-top: .75rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .max-w-7xl { max-width: 80rem; } .max-w-\[1800px\] { max-width: 112.5rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: .125rem; } .mt-1 { margin-top: .25rem; } .pt-1 { padding-top: .25rem; }
+    .p-3 { padding: .75rem; } .p-4 { padding: 1rem; } .p-5 { padding: 1.25rem; } .p-8 { padding: 2rem; }
+    .px-2 { padding-left: .5rem; padding-right: .5rem; } .px-2\.5 { padding-left: .625rem; padding-right: .625rem; }
+    .px-3 { padding-left: .75rem; padding-right: .75rem; } .px-3\.5 { padding-left: .875rem; padding-right: .875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; } .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: .125rem; padding-bottom: .125rem; } .py-1 { padding-top: .25rem; padding-bottom: .25rem; }
+    .py-2 { padding-top: .5rem; padding-bottom: .5rem; } .py-2\.5 { padding-top: .625rem; padding-bottom: .625rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; } .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .w-full { width: 100%; } .w-4 { width: 1rem; } .w-8 { width: 2rem; } .h-4 { height: 1rem; }
+    .min-h-screen { min-height: 100vh; } .min-w-full { min-width: 100%; } .overflow-x-auto { overflow-x: auto; } .overflow-hidden { overflow: hidden; }
+    .rounded-md { border-radius: .375rem; } .rounded-lg { border-radius: .5rem; } .rounded-xl { border-radius: .75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; } .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-collapse { border-collapse: collapse; } .border-stone-100 { border-color: #f5f5f4; } .border-stone-200 { border-color: #e7e5e4; }
+    .border-stone-300 { border-color: #d6d3d1; } .border-amber-200 { border-color: #fde68a; } .border-emerald-200 { border-color: #a7f3d0; }
+    .bg-white { background: #fff; } .bg-stone-50 { background: #fafaf9; } .bg-stone-100 { background: #f5f5f4; } .bg-emerald-50 { background: #ecfdf5; }
+    .bg-white\/10 { background: rgba(255,255,255,.10); } .bg-white\/15 { background: rgba(255,255,255,.15); } .bg-\[\#355e33\] { background: #355e33; }
+    .border-white\/15 { border-color: rgba(255,255,255,.15); } .border-emerald-400\/30 { border-color: rgba(52,211,153,.30); }
+    .bg-emerald-500 { background: #10b981; } .bg-amber-50 { background: #fffbeb; } .bg-stone-900 { background: #1c1917; }
+    .text-xs { font-size: .75rem; line-height: 1rem; } .text-sm { font-size: .875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; } .text-xl { font-size: 1.25rem; line-height: 1.75rem; } .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+    .text-left { text-align: left; } .text-center { text-align: center; } .text-right { text-align: right; } .uppercase { text-transform: uppercase; } .tracking-tight { letter-spacing: -.025em; } .tracking-wide { letter-spacing: .025em; } .tracking-wider { letter-spacing: .05em; }
+    .text-white { color: #fff; } .text-stone-900 { color: #1c1917; } .text-stone-800 { color: #292524; } .text-stone-700 { color: #44403c; }
+    .text-stone-600 { color: #57534e; } .text-stone-500 { color: #78716c; } .text-stone-400 { color: #a8a29e; } .text-stone-300 { color: #d6d3d1; }
+    .text-emerald-50 { color: #ecfdf5; } .text-emerald-100 { color: #d1fae5; } .text-emerald-200 { color: #a7f3d0; } .text-emerald-950 { color: #022c22; }
+    .text-amber-600 { color: #d97706; } .text-amber-800 { color: #92400e; } .text-amber-950 { color: #451a03; } .text-\[\#284826\] { color: #284826; }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,.06); } .shadow-xs { box-shadow: 0 1px 2px rgba(28,45,28,.04); } .shadow-lg { box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+    .break-words { overflow-wrap: break-word; } .whitespace-nowrap { white-space: nowrap; } .leading-none { line-height: 1; } .leading-snug { line-height: 1.375; }
+    .fixed { position: fixed; } .bottom-5 { bottom: 1.25rem; } .right-5 { right: 1.25rem; } .z-50 { z-index: 50; }
+    .divide-y > * + * { border-top-width: 1px; border-top-style: solid; } .divide-stone-200 > * + * { border-color: #e7e5e4; }
+    .text-emerald-100\/90 { color: rgba(209,250,229,.9); }
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; } .sm\:items-center { align-items: center; } .sm\:justify-between { justify-content: space-between; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); } .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; } .sm\:px-6 { padding-left:1.5rem; padding-right:1.5rem; } .sm\:text-2xl { font-size:1.5rem; line-height:2rem; } .sm\:text-sm { font-size:.875rem; }
+      .sm\:gap-4 { gap:1rem; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); } .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0,1fr)); } .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0,1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-stone-50 text-stone-900 min-h-screen">
@@ -27,18 +128,22 @@
           <span id="dataUpdatedLabel">Loading data…</span>
           <span id="lastCheckedLabel" class="hidden text-emerald-100"></span>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Minnesota Dispensary Vapes Database Central MN ( Beta 1.3 )  </h1>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Minnesota Dispensary Vapes</h1>
         <p class="text-sm text-emerald-100/90 mt-0.5">Sortable live-menu THC &amp; CBD cartridges and disposables across connected regional dispensaries</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="tabBtnProducts" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-[#284826] shadow-sm transition">
           Vapes Table (<span id="tabCountProducts">0</span>)
         </button>
-        <button id="tabBtnCoverage" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-[#355e33] text-emerald-50 hover:bg-[#3f6f3c] transition">
+        <button id="tabBtnCoverage" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-white/10 text-emerald-50 border border-white/15 hover:bg-white/15 transition">
           Dispensary Coverage (<span id="tabCountCoverage">0</span>)
         </button>
-       
-          
+        <button id="refreshListingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-white/10 hover:bg-white/15 text-white border border-white/15 transition">
+          <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span id="refreshBtnText">Refresh</span>
+        </button>
+        <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-emerald-500 hover:bg-emerald-400 text-emerald-950 shadow-sm transition">
+          Export CSV
         </button>
       </div>
     </div>

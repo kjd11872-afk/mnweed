@@ -14,6 +14,44 @@
     th[data-sort]:hover { background-color: #2f542d; }
     .sort-arrow { opacity: 0.45; font-size: 0.7rem; margin-left: 4px; }
     .sort-active .sort-arrow { opacity: 1; color: #bbf7d0; }
+    :root { color-scheme: light; }
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(52, 104, 57, 0.055), transparent 28rem),
+        #f7f8f5;
+    }
+    header {
+      background:
+        radial-gradient(circle at 85% -40%, rgba(190, 242, 100, 0.16), transparent 24rem),
+        linear-gradient(135deg, #203a20 0%, #315f31 100%);
+    }
+    input, select, button { transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+    input:focus, select:focus { border-color: #5d8d5a !important; box-shadow: 0 0 0 3px rgba(93, 141, 90, 0.12); }
+    button:active { transform: translateY(1px); }
+    #kpiCount, #kpiAvgPrice, #kpiAvgThc, #kpiCompare { letter-spacing: -0.02em; }
+    #viewProducts > div:first-child > div {
+      box-shadow: 0 1px 2px rgba(28, 45, 28, 0.04), 0 8px 24px rgba(28, 45, 28, 0.045);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    #viewProducts > div:first-child > div:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(28, 45, 28, 0.09);
+    }
+    #viewProducts > div:nth-of-type(3), #viewProducts > div:nth-of-type(4) {
+      box-shadow: 0 1px 2px rgba(28, 45, 28, 0.04), 0 12px 32px rgba(28, 45, 28, 0.055);
+    }
+    table thead th { position: sticky; top: 0; z-index: 10; background: #315f31; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset; }
+    tbody tr { transition: background-color 120ms ease; }
+    tbody tr:nth-child(even) { background: rgba(250, 250, 249, 0.72); }
+    @media (max-width: 640px) {
+      header { background: #254426; }
+      main { padding-left: 12px; padding-right: 12px; }
+      table thead th { position: static; }
+    }
+    #viewProducts .overflow-x-auto, #viewCoverage .overflow-x-auto { max-height: 68vh; }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-stone-50 text-stone-900 min-h-screen">
